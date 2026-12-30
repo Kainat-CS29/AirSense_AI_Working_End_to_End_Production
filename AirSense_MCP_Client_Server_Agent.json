@@ -1,0 +1,322 @@
+{
+  "name": "AirSense_MCP_Client_Server_Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "airsense"
+      },
+      "id": "b87087fe-227b-4fb5-9d60-6e47ec415409",
+      "name": "AirSense MCP Server",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        768,
+        272
+      ],
+      "webhookId": "d95ac619-f4b8-4c0f-b57a-6738baf6a411"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get current weather for a city.",
+        "url": "https://arabia-lid-sequence-bureau.trycloudflare.com/weather",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "city",
+              "value": "={{ $fromAI('city', 'City name only, e.g. Rawalpindi', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6c6a319b-015d-499c-a593-1ec85d67f3fb",
+      "name": "get_weather",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        528,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get current PM2.5, PM10 and US AQI for a city.",
+        "url": "https://arabia-lid-sequence-bureau.trycloudflare.com/air-quality",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "city",
+              "value": "={{ $fromAI('city', 'City name only, e.g. Rawalpindi', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7dab6a18-7493-4b84-a057-9a24bf79d713",
+      "name": "get_air_quality",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        768,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get health risk level and advice for a city and user profile.",
+        "method": "POST",
+        "url": "https://arabia-lid-sequence-bureau.trycloudflare.com/risk",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "city",
+              "value": "={{ $fromAI('city', 'City name only, e.g. Rawalpindi', 'string') }}"
+            },
+            {
+              "name": "profile",
+              "value": "={{ $fromAI('profile', 'One of: general, child, elderly, asthma', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dc193266-6d12-49b9-8988-f96b84dcc62d",
+      "name": "assess_risk",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1008,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "id": "10820bf9-60c2-4be0-9af0-fd14134ddb20",
+      "name": "Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1312,
+        608
+      ],
+      "webhookId": "e3d109c6-ba09-4351-b85b-e5e66f8582ff"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.chatInput }}",
+        "options": {
+          "systemMessage": "You are AirSense AI. For any question about going outside, call assess_risk with the city and profile (general, child, elderly or asthma; use general if not stated). Ask for the city if missing. Reply in simple language with the risk level, key readings and one recommendation. Never invent readings; if a tool fails, say so. This is not medical advice."
+        }
+      },
+      "id": "dc3b06eb-6c5e-485d-b805-0a0d87bb5fd5",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1616,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "f6d30dc2-da6f-4192-9b13-837fd6fcc080",
+      "name": "Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        832
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yP3Az3NmsyIYBnYR",
+          "name": "Google Gemini account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.sessionId }}",
+        "contextWindowLength": "={{ 5 }}"
+      },
+      "id": "22673759-d877-41a7-8bce-f05992d1094e",
+      "name": "Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1632,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://agentkb123.app.n8n.cloud/mcp/airsense",
+        "options": {}
+      },
+      "id": "7523267a-0bf2-4128-b766-6cec1d5c3045",
+      "name": "AirSense MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        1824,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fd9d9553-d427-4d43-85c0-9be9516d1caf",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        1456,
+        400
+      ],
+      "id": "f5d0bda1-ec3f-49f2-94cd-2a5e0ccb5b97",
+      "name": "Webhook",
+      "webhookId": "fd9d9553-d427-4d43-85c0-9be9516d1caf"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1968,
+        608
+      ],
+      "id": "34394ceb-b006-4393-b1a2-13ce4cbfe80f",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "get_weather": {
+      "ai_tool": [
+        [
+          {
+            "node": "AirSense MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_air_quality": {
+      "ai_tool": [
+        [
+          {
+            "node": "AirSense MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "assess_risk": {
+      "ai_tool": [
+        [
+          {
+            "node": "AirSense MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AirSense MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "ced4ba30-7dd4-4f47-a227-048c6a815b87",
+  "meta": {
+    "instanceId": "2c9a0d49ad4e447836b19c7be0a6237dd25b74f225ff46b2241e73bebd485e36"
+  },
+  "nodeGroups": [],
+  "id": "zjYAKpJGClgfu15h",
+  "tags": []
+}

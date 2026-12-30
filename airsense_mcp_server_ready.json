@@ -1,0 +1,134 @@
+{
+  "name": "AirSense MCP Server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "airsense"
+      },
+      "id": "be01c2cd-70c9-5296-9147-2ceec2f85ccf",
+      "name": "AirSense MCP Server",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "webhookId": "airsense-mcp"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get current weather for a city.",
+        "url": "https://arabia-lid-sequence-bureau.trycloudflare.com/weather",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "city",
+              "value": "={{ $fromAI('city', 'City name only, e.g. Rawalpindi', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d9a36e7-dea6-5c6f-8d0c-50abe3001c9e",
+      "name": "get_weather",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get current PM2.5, PM10 and US AQI for a city.",
+        "url": "https://arabia-lid-sequence-bureau.trycloudflare.com/air-quality",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "city",
+              "value": "={{ $fromAI('city', 'City name only, e.g. Rawalpindi', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6ded6330-4348-508b-a833-049f1e13d1d9",
+      "name": "get_air_quality",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get health risk level and advice for a city and user profile.",
+        "method": "POST",
+        "url": "https://arabia-lid-sequence-bureau.trycloudflare.com/risk",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "city",
+              "value": "={{ $fromAI('city', 'City name only, e.g. Rawalpindi', 'string') }}"
+            },
+            {
+              "name": "profile",
+              "value": "={{ $fromAI('profile', 'One of: general, child, elderly, asthma', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4e830abc-f85c-5411-a77e-7f6a590626ad",
+      "name": "assess_risk",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "get_weather": {
+      "ai_tool": [
+        [
+          {
+            "node": "AirSense MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_air_quality": {
+      "ai_tool": [
+        [
+          {
+            "node": "AirSense MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "assess_risk": {
+      "ai_tool": [
+        [
+          {
+            "node": "AirSense MCP Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
