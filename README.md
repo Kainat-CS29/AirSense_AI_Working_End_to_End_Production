@@ -2,25 +2,6 @@
 
 ### Intelligent Air Quality & Weather Health Advisor
 
-\<p align="center">
-&#x20; \<b>Turning real-time environmental data into meaningful health insights.\</b>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3776AB?style=for-the-badge\&logo=python\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge\&logo=fastapi\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white](https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge\&logo=googlegemini\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/MCP-Model_Context_Protocol-526B45?style=for-the-badge](https://img.shields.io/badge/MCP-Model_Context_Protocol-526B45?style=for-the-badge)" />
-&#x20; \<img src="[https://img.shields.io/badge/n8n-Automation-EA4B71?style=for-the-badge&logo=n8n&logoColor=white](https://img.shields.io/badge/n8n-Automation-EA4B71?style=for-the-badge\&logo=n8n\&logoColor=white)" />
-\</p>
-
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Status-Development-9CAF50?style=flat-square](https://img.shields.io/badge/Status-Development-9CAF50?style=flat-square)" />
-&#x20; \<img src="[https://img.shields.io/badge/Domain-Artificial_Intelligence-556B2F?style=flat-square](https://img.shields.io/badge/Domain-Artificial_Intelligence-556B2F?style=flat-square)" />
-&#x20; \<img src="[https://img.shields.io/badge/License-MIT-green?style=flat-square](https://img.shields.io/badge/License-MIT-green?style=flat-square)" />
-\</p>
-
----
 
 ## 🌍 Overview
 
